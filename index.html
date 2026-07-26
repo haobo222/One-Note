@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is the Same Note the Same?</title>
+
+<style>
+body{
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+    background:#f6f6f6;
+    color:#222;
+    max-width:760px;
+    margin:40px auto;
+    padding:20px;
+    line-height:1.6;
+}
+
+h1{
+    margin-bottom:8px;
+}
+
+.subtitle{
+    color:#666;
+    margin-bottom:25px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin:20px 0;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+button{
+    padding:12px 18px;
+    margin:6px;
+    font-size:15px;
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    background:#3b82f6;
+    color:white;
+}
+
+button:hover{
+    background:#2563eb;
+}
+
+.sliderBox{
+    margin-top:20px;
+}
+
+input[type=range]{
+    width:100%;
+}
+
+#value{
+    font-weight:bold;
+    font-size:20px;
+}
+
+small{
+    color:#666;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Is the Same Note the Same?</h1>
+
+<p class="subtitle">
+One note, played in three surroundings.
+The pitch never changes.
+Only its musical context does.
+</p>
+
+<div class="card">
+
+<h2>Your Task</h2>
+
+<p>
+Listen to all three versions.
+After each one, rate <b>how complete the final note feels</b>.
+</p>
+
+<button onclick="playAlone()">
+▶ Play Alone
+</button>
+
+<button onclick="playChord()">
+▶ Inside a Warm Chord
+</button>
+
+<button onclick="playPhrase()">
+▶ Resolving a Phrase
+</button>
+
+<div class="sliderBox">
+
+<p>
+How complete did the note feel?
+</p>
+
+<input
+type="range"
+min="1"
+max="7"
+value="4"
+id="rating"
+oninput="value.innerText=this.value">
+
+<div>
+
+1
+<span id="value">4</span>
+7
+
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>What to Notice</h2>
+
+<p>
+
+The highlighted note is always
+<b>A4 (440 Hz)</b>.
+
+Only the sounds around it change.
+
+Ask yourself whether the same pitch
+feels different when heard alone,
+inside harmony,
+or at the end of a musical phrase.
+
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>What This Shows</h2>
+
+<p>
+
+This demonstration shows that
+the same physical pitch can be
+experienced differently depending
+on musical context.
+
+</p>
+
+<p>
+
+It does <b>not</b> prove why that happens,
+nor does it show that everyone
+will hear it the same way.
+
+Your rating reflects your own
+experience.
+
+</p>
+
+</div>
+
+<script>
+
+const AudioContext =
+window.AudioContext ||
+window.webkitAudioContext;
+
+const ctx =
+new AudioContext();
+
+function tone(freq,start,duration,gain=0.15){
+
+    const osc=ctx.createOscillator();
+
+    const g=ctx.createGain();
+
+    osc.frequency.value=freq;
+    osc.type="sine";
+
+    osc.connect(g);
+    g.connect(ctx.destination);
+
+    g.gain.setValueAtTime(0,start);
+    g.gain.linearRampToValueAtTime(gain,start+.02);
+    g.gain.linearRampToValueAtTime(0,start+duration);
+
+    osc.start(start);
+    osc.stop(start+duration+.05);
+
+}
+
+function playAlone(){
+
+    ctx.resume();
+
+    const t=ctx.currentTime+.1;
+
+    tone(440,t,.9);
+
+}
+
+function playChord(){
+
+    ctx.resume();
+
+    const t=ctx.currentTime+.1;
+
+    tone(261.63,t,.9,.10);   // C
+    tone(329.63,t,.9,.10);   // E
+    tone(440,t,.9,.15);      // A
+
+}
+
+function playPhrase(){
+
+    ctx.resume();
+
+    const t=ctx.currentTime+.1;
+
+    tone(392.00,t,.35);          // G
+
+    tone(493.88,t+.4,.35);       // B
+
+    tone(523.25,t+.8,.35);       // C
+
+    tone(440,t+1.25,1.0);        // Final A
+
+}
+
+</script>
+
+</body>
+</html>
